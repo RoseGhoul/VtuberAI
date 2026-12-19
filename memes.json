@@ -1,0 +1,307 @@
+[
+  {
+    "id": "huh_fisheye",
+    "label": "Huh? (Fisheye)",
+    "emotion": "confused",
+    "effect": "fisheye",
+    "hold_seconds": 3.0,
+    "triggers": [
+      "huh", "huuh", "ha?", "excuse me", "excuse me what", "say that again", "say what",
+      "come again", "pardon", "what did you just say", "what did he say", "run that back",
+      "wait huh", "hold on huh", "what the huh", "beg your pardon"
+    ],
+    "semantic_hint": "abrupt 'huh?' disbelief or bewildered double-take"
+  },
+  {
+    "id": "what_squint",
+    "label": "What? (Squint)",
+    "emotion": "confused",
+    "effect": "pop",
+    "hold_seconds": 3.0,
+    "triggers": [
+      "what?", "wait what", "wait a second", "hold on what", "makes no sense", "that makes no sense",
+      "math ain't mathing", "how did that", "how does that work", "how is that possible",
+      "i'm confused", "so confused", "what is happening", "what is going on", "what just happened",
+      "i don't get it", "i don't understand", "why did that happen", "wait how"
+    ],
+    "semantic_hint": "puzzled confusion trying to make sense of something weird"
+  },
+  {
+    "id": "rock_brow",
+    "label": "Are You Serious? (Rock Brow)",
+    "emotion": "sarcastic",
+    "effect": "zoom",
+    "hold_seconds": 3.2,
+    "triggers": [
+      "are you serious", "you serious", "you cannot be serious", "can't be serious", "for real",
+      "be for real", "bfr", "deadass", "really?", "are you fr", "you gotta be kidding",
+      "you're joking", "you must be joking", "no you didn't", "did you really", "is that true",
+      "doubt it", "cap", "that's cap", "stop the cap"
+    ],
+    "semantic_hint": "skeptical 'are you serious right now?' raised-eyebrow scrutiny"
+  },
+  {
+    "id": "side_eye",
+    "label": "Bro... / Who Asked? (Side-Eye)",
+    "emotion": "sarcastic",
+    "effect": "pop",
+    "hold_seconds": 3.2,
+    "triggers": [
+      "bro", "bruh", "who asked", "nobody asked", "didn't ask", "no one asked", "who cares",
+      "nobody cares", "come on man", "really bro", "seriously bro", "cringe", "that's crazy",
+      "ok and", "okay and", "so what", "wild take", "bad take", "side eye", "bombastic side eye"
+    ],
+    "semantic_hint": "judgmental side-eye dismissal or 'bruh / who asked' energy"
+  },
+  {
+    "id": "thousand_yard",
+    "label": "NAHHH (1000-Yard Stare)",
+    "emotion": "surprised",
+    "effect": "zoom",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "nah", "nahhh", "no way", "no shot", "ain't no way", "hell nah", "what did i just see",
+      "i'm traumatized", "traumatized", "i can't believe", "unbelievable", "jaw dropped",
+      "my jaw dropped", "i need bleach", "never recovering", "speechless", "i have no words",
+      "bro what did i witness", "what on earth"
+    ],
+    "semantic_hint": "shellshocked disbelief, 'nahhh / no way / traumatized' stare"
+  },
+  {
+    "id": "ayo_sus",
+    "label": "AYO? (Sus)",
+    "emotion": "surprised",
+    "effect": "zoom",
+    "hold_seconds": 3.0,
+    "triggers": [
+      "ayo", "ayyo", "eyo", "pause", "pause bro", "big pause", "that's sus", "kinda sus",
+      "pretty sus", "sus", "hold up", "wait a minute", "what do you mean by that",
+      "phrasing", "out of pocket", "wild thing to say", "ayo chill", "chill bro", "that sounded wrong"
+    ],
+    "semantic_hint": "suspicious 'AYO / pause / sus' double-take"
+  },
+  {
+    "id": "glasses_smug",
+    "label": "Skill Issue / I'm Him (Smug)",
+    "emotion": "smug",
+    "effect": "pop",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "skill issue", "i'm him", "i am him", "nah i'd win", "too easy", "way too easy",
+      "easy clap", "outplayed", "built different", "ez", "called it", "i called it",
+      "told you", "i told you so", "not even trying", "diffed", "gap", "light work",
+      "too good", "i'm just better", "better player", "get good", "git gud", "read like a book",
+      "calculated", "all planned", "just as planned"
+    ],
+    "semantic_hint": "overconfident smug boasting, skill issue, I'm him, outplay"
+  },
+  {
+    "id": "let_him_cook",
+    "label": "Let Him Cook (Locked In)",
+    "emotion": "neutral",
+    "effect": "zoom",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "let him cook", "let me cook", "hold on let me cook", "i'm cooking", "we're cooking",
+      "lock in", "locking in", "locked in", "time to lock in", "watch this", "watch me",
+      "i have a plan", "trust the process", "focus up", "game face", "hold on i got this",
+      "watch me cook", "serious mode", "gamer posture"
+    ],
+    "semantic_hint": "intensely focused determination, locking in or cooking a play"
+  },
+  {
+    "id": "absolute_cinema",
+    "label": "We're So Back / Cinema",
+    "emotion": "happy",
+    "effect": "pop",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "we're so back", "we are so back", "so back", "absolute cinema", "pure cinema", "cinema",
+      "peak fiction", "peak gaming", "peak", "masterpiece", "work of art", "goosebumps",
+      "chills", "literal chills", "what a story", "what a moment", "legendary", "ten out of ten",
+      "10 out of 10", "greatest thing ever", "so good"
+    ],
+    "semantic_hint": "triumphant awe, 'we're so back' or 'absolute cinema / peak'"
+  },
+  {
+    "id": "its_so_over",
+    "label": "It's So Over (Despair)",
+    "emotion": "sad",
+    "effect": "pop",
+    "hold_seconds": 3.8,
+    "triggers": [
+      "it's so over", "its so over", "we're so over", "it's over", "all over", "it's wraps",
+      "that's wraps", "gg go next", "go next", "unlucky", "we lost", "i lost", "no hope",
+      "hopeless", "pain", "pure pain", "so sad", "heartbreaking", "tragic", "rip",
+      "rest in peace", "there's no way back", "we can't win"
+    ],
+    "semantic_hint": "dramatic despair, 'it's so over / we lost / hopeless'"
+  },
+  {
+    "id": "im_cooked",
+    "label": "I'm Cooked (Panic)",
+    "emotion": "surprised",
+    "effect": "shake",
+    "hold_seconds": 3.2,
+    "triggers": [
+      "i'm cooked", "im cooked", "we're cooked", "so cooked", "cooked", "i'm screwed",
+      "we're screwed", "i'm doomed", "we're doomed", "uh oh", "oh no", "oh boy",
+      "i'm finished", "chat i'm cooked", "we're dead", "i'm gonna die", "run run run",
+      "get me out", "abort", "bad situation", "in big trouble", "not good", "this is bad"
+    ],
+    "semantic_hint": "sweating panic realizing imminent disaster or being cooked"
+  },
+  {
+    "id": "cry_laugh",
+    "label": "LMAO / I'm Dead (Cry-Laugh)",
+    "emotion": "laughing",
+    "effect": "bounce",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "lmao", "lmfao", "i'm dead", "im dead", "bro i'm dead", "i can't breathe", "can't breathe",
+      "hilarious", "so funny", "too funny", "i'm crying", "dying laughing", "i'm dying",
+      "hahaha", "rofl", "stop making me laugh", "can't stop laughing", "that killed me",
+      "actually hilarious", "comedy gold"
+    ],
+    "semantic_hint": "uncontrollable wheezing cry-laughter"
+  },
+  {
+    "id": "caught_4k",
+    "label": "Caught in 4K (Flash)",
+    "emotion": "surprised",
+    "effect": "flash",
+    "hold_seconds": 3.2,
+    "triggers": [
+      "caught in 4k", "caught in four k", "caught red handed", "busted", "i can explain",
+      "wait i can explain", "you saw nothing", "nobody saw that", "don't clip that",
+      "do not clip that", "delete the vod", "delete that", "clip that", "exposed",
+      "i got caught", "pretend you didn't see", "nothing to see here"
+    ],
+    "semantic_hint": "guilty busted freeze-frame, caught in 4K or don't clip that"
+  },
+  {
+    "id": "this_is_fine",
+    "label": "This Is Fine (Chaos)",
+    "emotion": "sarcastic",
+    "effect": "pop",
+    "hold_seconds": 3.8,
+    "triggers": [
+      "this is fine", "everything is fine", "everything's fine", "it's fine", "totally fine",
+      "completely fine", "we're fine", "i'm fine", "i'm totally fine", "nothing to worry about",
+      "all good totally fine", "everything is under control", "under control", "no big deal",
+      "it's all good", "just a scratch"
+    ],
+    "semantic_hint": "calm ironic smile while everything is falling apart in chaos"
+  },
+  {
+    "id": "sure_buddy",
+    "label": "Sure Buddy (Forced Smile)",
+    "emotion": "sarcastic",
+    "effect": "pop",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "sure buddy", "okay buddy", "sure pal", "yeah right", "oh great", "just great",
+      "totally fair", "super fair", "love that for me", "what a surprise", "shocking",
+      "of course", "amazing game", "great game", "peak game design", "sure jan", "yeah totally",
+      "sure thing", "whatever you say", "thanks a lot", "how convenient", "brilliant idea",
+      "genius move", "so fun"
+    ],
+    "semantic_hint": "forced sarcastic smile or biting irony"
+  },
+  {
+    "id": "im_done",
+    "label": "I'm Done (Facepalm)",
+    "emotion": "sad",
+    "effect": "pop",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "i'm done", "im done", "i am done", "i give up", "i can't anymore", "can't do this anymore",
+      "i quit", "end stream", "ending stream", "uninstalling", "uninstall", "rage quit", "rage quitting",
+      "that's enough for today", "i'm over it", "so tired of this", "why do i play this",
+      "facepalm", "kill me now", "i need a break", "need a break"
+    ],
+    "semantic_hint": "exhausted facepalm frustration, giving up or quitting"
+  },
+  {
+    "id": "why_rage",
+    "label": "WHY?! (Unhinged Rage)",
+    "emotion": "angry",
+    "effect": "shake",
+    "hold_seconds": 3.2,
+    "triggers": [
+      "why", "why?!", "what why", "nooo", "stop it", "are you kidding me", "hate this game",
+      "i hate this", "this game is trash", "trash game", "garbage game", "bullshit",
+      "what the hell", "what the heck", "how did that kill me", "how did that hit me",
+      "so annoying", "this is rigged", "broken game", "fix your game", "come on!"
+    ],
+    "semantic_hint": "unhinged screaming rage or furious 'WHY?!'"
+  },
+  {
+    "id": "oops_nervous",
+    "label": "Oops (Nervous Smile)",
+    "emotion": "happy",
+    "effect": "pop",
+    "hold_seconds": 3.0,
+    "triggers": [
+      "oops", "whoops", "whoopsie", "my bad", "my fault", "my mistake", "uhhh", "awkward",
+      "did i do that", "misclick", "fat fingered", "i messed up", "messed up",
+      "sorry about that", "didn't mean to", "that was an accident", "by accident", "uh oh sorry"
+    ],
+    "semantic_hint": "awkward nervous smile after making a mistake or oops"
+  },
+  {
+    "id": "please_puppy",
+    "label": "Please (Puppy Eyes)",
+    "emotion": "sad",
+    "effect": "bounce",
+    "hold_seconds": 3.2,
+    "triggers": [
+      "please", "pls", "pretty please", "i'm begging", "begging you", "i beg you", "spare me",
+      "have mercy", "mercy", "don't kill me", "do not kill me", "come on please",
+      "don't do it", "let me live", "be nice", "one more chance", "please work", "please don't"
+    ],
+    "semantic_hint": "desperate puppy-eyes begging or pleading for mercy"
+  },
+  {
+    "id": "lets_go",
+    "label": "Let's Gooo! (Hype)",
+    "emotion": "happy",
+    "effect": "bounce",
+    "hold_seconds": 3.5,
+    "triggers": [
+      "let's go", "lets go", "let's gooo", "let's freaking go", "huge w", "massive w",
+      "big w", "clutch", "what a clutch", "we won", "i won", "we did it", "i did it",
+      "victory", "boom", "first try", "yes!", "hell yeah", "oh yeah", "nailed it",
+      "pop off", "let's goo", "finally!"
+    ],
+    "semantic_hint": "extremely excited celebration, hype victory or clutch"
+  },
+  {
+    "id": "vibing",
+    "label": "I'm Just Vibing (Chill)",
+    "emotion": "happy",
+    "effect": "vibe",
+    "hold_seconds": 4.2,
+    "triggers": [
+      "i'm just vibing", "just vibing", "vibing", "good vibes", "vibe check", "this vibe",
+      "chilling", "just chilling", "banger music", "this song slaps", "banger", "cozy",
+      "so relaxing", "peaceful", "nice music", "jamming", "feeling good"
+    ],
+    "semantic_hint": "relaxed chill vibing to music or cozy moment"
+  },
+  {
+    "id": "uncanny",
+    "label": "Something Is Wrong (Uncanny)",
+    "emotion": "sad",
+    "effect": "uncanny",
+    "hold_seconds": 4.0,
+    "triggers": [
+      "something is wrong", "something's wrong", "something is not right", "something's off",
+      "something feels off", "doesn't feel right", "i have a bad feeling", "bad feeling about this",
+      "that's creepy", "creepy as hell", "what was that noise", "did you hear that",
+      "don't look behind", "cursed", "eerie", "spooky", "oh god", "wait what is that",
+      "it's right behind me", "do not turn around"
+    ],
+    "semantic_hint": "eerie dread, horror realization, 'something is wrong'"
+  }
+]

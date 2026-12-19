@@ -1,0 +1,20 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.log
+
+# Local machine calibration & personal behavior DB
+calibration.json
+behavior_memory.db
+
+# Original unmodified reference / intermediate raw sprites (keep final customized assets)
+sai_prof.jpg
+assets/raw/
+assets/memes_raw/
+
+# OS files
+.DS_Store
+Thumbs.db

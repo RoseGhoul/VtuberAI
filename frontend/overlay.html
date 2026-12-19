@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VTuber OBS Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      user-select: none;
+    }
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 20px;
+    }
+    .avatar-rig {
+      position: relative;
+      width: min(92vw, 92vh, 720px);
+      height: min(92vw, 92vh, 720px);
+      transform-origin: bottom center;
+      will-change: transform, filter;
+      animation: idleBreath 3.6s ease-in-out infinite;
+    }
+    .avatar-rig.speaking {
+      filter: drop-shadow(0 8px 24px rgba(56, 189, 248, 0.24));
+    }
+    .sprite-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+    }
+    .sprite-layer.prev { opacity: 1; z-index: 2; }
+    .sprite-layer.active { opacity: 1; z-index: 3; }
+
+    /* Meme-specific OBS visual effects */
+    .avatar-rig.fx-fisheye {
+      animation: memeFisheye 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+    .avatar-rig.fx-shake {
+      animation: memeShake 260ms linear infinite !important;
+    }
+    .avatar-rig.fx-vibe {
+      animation: memeVibe 720ms ease-in-out infinite !important;
+    }
+    .avatar-rig.fx-uncanny {
+      animation: memeUncanny 2.4s ease-out forwards !important;
+    }
+    .avatar-rig.fx-zoom {
+      animation: memeZoom 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    }
+    .avatar-rig.fx-bounce {
+      animation: memeBounce 520ms ease-in-out infinite !important;
+    }
+    .avatar-rig.fx-flash {
+      animation: memeFlash 500ms ease-out forwards !important;
+    }
+
+    @keyframes idleBreath {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50% { transform: translateY(-4px) scale(1.006, 1.012); }
+    }
+    @keyframes memeFisheye {
+      0% { transform: scale(0.95) translateY(8px); }
+      45% { transform: scale(1.13) translateY(-10px); }
+      100% { transform: scale(1.08) translateY(-4px); }
+    }
+    @keyframes memeShake {
+      0% { transform: translate(0px, 0px) rotate(0deg); }
+      25% { transform: translate(-6px, -4px) rotate(-1.5deg); }
+      50% { transform: translate(6px, 2px) rotate(1.5deg); }
+      75% { transform: translate(-5px, 3px) rotate(-1.2deg); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+    @keyframes memeVibe {
+      0%, 100% { transform: translateY(0px) rotate(-2.5deg); }
+      50% { transform: translateY(-10px) rotate(2.5deg); }
+    }
+    @keyframes memeUncanny {
+      0% { transform: scale(1.0); filter: grayscale(0%) contrast(100%); }
+      100% { transform: scale(1.07); filter: grayscale(92%) contrast(135%) brightness(82%); }
+    }
+    @keyframes memeZoom {
+      0% { transform: scale(0.97); }
+      100% { transform: scale(1.06) translateY(-4px); }
+    }
+    @keyframes memeBounce {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      50% { transform: translateY(-14px) scale(1.03, 0.98); }
+    }
+    @keyframes memeFlash {
+      0% { filter: brightness(2.6) contrast(1.1); transform: scale(1.06); }
+      35% { filter: brightness(1.6); }
+      100% { filter: brightness(1.0); transform: scale(1.03); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div id="rig" class="avatar-rig"></div>
+  </div>
+
+  <script>
+    const EMOTIONS = [
+      "neutral", "happy", "laughing", "angry", "sad",
+      "surprised", "sarcastic", "smug", "confused"
+    ];
+    const FX_CLASSES = ["fx-fisheye", "fx-shake", "fx-vibe", "fx-uncanny", "fx-zoom", "fx-bounce", "fx-flash"];
+
+    const cacheBust = Date.now();
+    const rig = document.getElementById("rig");
+    const layers = {};
+
+    function ensureLayer(key, src) {
+      if (layers[key]) return layers[key];
+      const img = document.createElement("img");
+      img.src = `${src}?v=${cacheBust}`;
+      img.alt = key;
+      img.className = "sprite-layer" + (key === "emo:neutral" ? " active" : "");
+      rig.appendChild(img);
+      layers[key] = img;
+      return img;
+    }
+
+    for (const emotion of EMOTIONS) {
+      ensureLayer(`emo:${emotion}`, `/avatars/${emotion}.png`);
+    }
+
+    // Preload all registered meme sprites so meme swaps have zero delay
+    fetch("/api/memes").then(r => r.json()).then(data => {
+      for (const m of (data.memes || [])) {
+        ensureLayer(`meme:${m.id}`, `/memes/${m.id}.png`);
+      }
+    }).catch(() => {});
+
+    let activeKey = "emo:neutral";
+    let activeFx = "";
+    let fadeTimer = null;
+    let targetSpeak = 0;
+    let smoothSpeak = 0;
+    let bouncePhase = 0;
+
+    function applyFx(effect) {
+      if (effect === activeFx) return;
+      FX_CLASSES.forEach(c => rig.classList.remove(c));
+      activeFx = effect || "";
+      if (activeFx && FX_CLASSES.includes(`fx-${activeFx}`)) {
+        void rig.offsetWidth; // restart animation cleanly
+        rig.classList.add(`fx-${activeFx}`);
+      }
+    }
+
+    function setVisual(emotion, memeId, memeEffect) {
+      const nextKey = memeId ? `meme:${memeId}` : `emo:${emotion || "neutral"}`;
+      if (memeId) ensureLayer(nextKey, `/memes/${memeId}.png`);
+      if (!layers[nextKey]) return;
+
+      applyFx(memeId ? memeEffect : "");
+      if (nextKey === activeKey) return;
+
+      const oldKey = activeKey;
+      activeKey = nextKey;
+
+      for (const k of Object.keys(layers)) {
+        layers[k].classList.remove("prev");
+        if (k !== nextKey && k !== oldKey) layers[k].classList.remove("active");
+      }
+      if (layers[oldKey]) {
+        layers[oldKey].classList.remove("active");
+        layers[oldKey].classList.add("prev");
+      }
+      layers[nextKey].classList.add("active");
+
+      if (fadeTimer) clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => {
+        if (layers[oldKey]) layers[oldKey].classList.remove("prev");
+      }, 280);
+    }
+
+    function animateLoop() {
+      smoothSpeak += (targetSpeak - smoothSpeak) * 0.25;
+      // Only apply speaking hop when no special CSS meme animation is running
+      if (!activeFx && smoothSpeak > 0.03) {
+        bouncePhase += 0.34;
+        const hop = Math.abs(Math.sin(bouncePhase)) * (6 + smoothSpeak * 14);
+        const tilt = Math.sin(bouncePhase * 0.5) * (0.8 + smoothSpeak * 1.4);
+        const sx = 1 + smoothSpeak * 0.024;
+        const sy = 1 - smoothSpeak * 0.018;
+        rig.style.animation = "none";
+        rig.style.transform = `translateY(${-hop.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+        rig.classList.add("speaking");
+      } else {
+        if (!activeFx) {
+          rig.style.animation = "";
+          rig.style.transform = "";
+        }
+        rig.classList.remove("speaking");
+      }
+      requestAnimationFrame(animateLoop);
+    }
+    requestAnimationFrame(animateLoop);
+
+    function connect() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/ws/overlay`);
+      ws.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          setVisual(data.emotion || "neutral", data.meme || null, data.meme_effect || "");
+          targetSpeak = data.is_speaking ? Math.max(0.18, data.speaking_level || 0.25) : 0;
+        } catch (_) {}
+      };
+      ws.onclose = () => setTimeout(connect, 1200);
+      ws.onerror = () => ws.close();
+    }
+    connect();
+  </script>
+</body>
+</html>

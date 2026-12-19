@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VTuber Studio — Voice, Pitch & Dialogue Control</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #131b2e;
+      --panel-2: #1a243d;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--green); border-color: rgba(74, 222, 128, 0.35); }
+    .pill.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+    .pill.err { color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 350px 1fr 350px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: rgba(19, 27, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .card h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preview-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-image:
+        linear-gradient(45deg, #161f33 25%, transparent 25%),
+        linear-gradient(-45deg, #161f33 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #161f33 75%),
+        linear-gradient(-45deg, transparent 75%, #161f33 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #0e1525;
+    }
+    .preview-box iframe { width: 100%; height: 100%; border: 0; background: transparent; }
+    .active-meta {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+    }
+    .active-name { font-size: 18px; font-weight: 700; text-transform: capitalize; }
+    .active-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .obs-box { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+    .obs-url {
+      flex: 1;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #090e18;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 120ms ease;
+    }
+    button:hover { border-color: rgba(255, 255, 255, 0.3); transform: translateY(-1px); }
+    button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    button.active-btn { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #bae6fd; }
+
+    .emotion-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .emo-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 8px;
+      position: relative;
+    }
+    .emo-btn .key { position: absolute; top: 5px; right: 7px; font-size: 10px; color: var(--muted); }
+    .emo-btn img { width: 54px; height: 54px; object-fit: contain; }
+    .emo-btn span { font-size: 12px; text-transform: capitalize; }
+
+    .controls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .meter-list { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
+    .meter-row { display: grid; grid-template-columns: 112px 1fr 76px; gap: 8px; align-items: center; font-size: 12px; }
+    .bar-bg { height: 8px; background: #0a101d; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); width: 0%; transition: width 70ms linear; }
+    .bar-fill.pitch { background: linear-gradient(90deg, #34d399, #fbbf24); }
+    .bar-fill.var { background: linear-gradient(90deg, #c084fc, #f472b6); }
+
+    .prosody-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #0d1526;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .slider-row input { flex: 1; }
+
+    .test-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .test-form input, .test-form select, .select-box {
+      background: #0a101d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 410px; overflow-y: auto; }
+    .hist-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent);
+      font-size: 12px;
+    }
+    .hist-top { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 700; text-transform: capitalize; }
+    .hist-text { color: #e2e8f0; margin-bottom: 4px; }
+    .hist-reason { color: var(--muted); font-size: 11px; }
+    .meme-section { margin-top: 16px; }
+    .meme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .meme-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 6px;
+      position: relative;
+      text-align: center;
+    }
+    .meme-btn img { width: 58px; height: 58px; object-fit: contain; }
+    .meme-btn .m-title { font-size: 11px; font-weight: 700; line-height: 1.2; }
+    .meme-btn .m-trig { font-size: 10px; color: var(--muted); }
+    .meme-tag {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 99px;
+      background: rgba(74, 222, 128, 0.2);
+      color: #86efac;
+    }
+    .meme-tag.fb { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .voice-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>VTuber Voice Studio <span style="font-size:12px;font-weight:500;color:#94a3b8;">Pitch + Volume + Dialogue Engine</span></h1>
+    <div class="pill-row">
+      <span id="p-cam" class="pill">Camera: OFF</span>
+      <span id="p-mic" class="pill">Mic: ...</span>
+      <span id="p-ser" class="pill">Audio AI: ...</span>
+      <span id="p-whisper" class="pill">Whisper: ...</span>
+      <span id="p-ollama" class="pill">Ollama: ...</span>
+      <span id="p-lat" class="pill">Latency: --</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Left Column: Live OBS Preview -->
+    <div class="card">
+      <h2>OBS Overlay Preview <span style="font-size:11px;color:#38bdf8;">Transparent PNG</span></h2>
+      <div class="preview-box">
+        <iframe id="overlay-frame" src="/overlay" title="OBS Overlay Preview"></iframe>
+      </div>
+      <div class="active-meta">
+        <div>
+          <div id="cur-emotion" class="active-name">neutral</div>
+          <div id="cur-reason" class="active-sub">Listening for voice...</div>
+        </div>
+        <div style="text-align:right">
+          <div id="cur-source" style="font-size:12px;font-weight:700;color:#38bdf8;">VOICE</div>
+          <div id="cur-conf" style="font-size:11px;color:#94a3b8;">100%</div>
+        </div>
+      </div>
+
+      <div class="obs-box">
+        <div id="obs-url" class="obs-url">http://127.0.0.1:8765/overlay</div>
+        <button onclick="copyObsUrl()">Copy OBS URL</button>
+      </div>
+      <div class="voice-note">
+        <strong>100% Voice-Driven Mode:</strong> Camera is completely disabled (zero webcam use). Expressions react smoothly to your <strong>pitch, volume, pace, and spoken dialogue</strong>.
+      </div>
+    </div>
+
+    <!-- Middle Column: Emotion Switcher & Live Voice Telemetry -->
+    <div class="card">
+      <h2>
+        Emotions & Hotkeys (Keys 1–9, 0 = Auto)
+        <button id="btn-auto" class="active-btn" onclick="setEmotion('auto')">Auto Mode (0)</button>
+      </h2>
+      <div id="emotion-grid" class="emotion-grid"></div>
+
+      <h2>Microphone & Voice Controls</h2>
+      <div class="controls-row">
+        <button id="btn-mic" onclick="toggleSetting('mic_enabled')">Mic: ON</button>
+        <button id="btn-smart" onclick="toggleSetting('smart_path_enabled')">Dialogue + Ollama: ON</button>
+        <button id="btn-fast" onclick="toggleSetting('voice_reactive_fast_path')">Live Pitch/Vol Spikes: ON</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+        <select id="mic-select" class="select-box" onchange="selectMicDevice(this.value)" style="flex:1;">
+          <option value="-1">Mic: System Default</option>
+        </select>
+        <button id="btn-mic-cal" onclick="calibrateMicOnly()">Auto Mic Floor</button>
+        <button id="btn-scream-cal" class="primary" onclick="calibrateScream()">Calibrate Scream (2s)</button>
+      </div>
+
+      <h2 style="margin-top:14px;">Live Voice Telemetry (Pitch & Volume)</h2>
+      <div class="meter-list">
+        <div class="meter-row">
+          <span>Volume (RMS)</span>
+          <div class="bar-bg"><div id="mic-bar" class="bar-fill"></div></div>
+          <span id="mic-val" style="text-align:right;">0.000</span>
+        </div>
+        <div class="meter-row">
+          <span>Live Pitch (Hz)</span>
+          <div class="bar-bg"><div id="pitch-bar" class="bar-fill pitch"></div></div>
+          <span id="pitch-val" style="text-align:right;">-- Hz</span>
+        </div>
+        <div class="meter-row">
+          <span>Pitch Expressive</span>
+          <div class="bar-bg"><div id="pvar-bar" class="bar-fill var"></div></div>
+          <span id="pvar-val" style="text-align:right;">0%</span>
+        </div>
+        <div class="meter-row">
+          <span>Laugh Pulse</span>
+          <div class="bar-bg"><div id="laugh-bar" class="bar-fill" style="background:linear-gradient(90deg,#facc15,#fb923c);"></div></div>
+          <span id="laugh-val" style="text-align:right;">0%</span>
+        </div>
+      </div>
+
+      <div class="prosody-chips">
+        <span id="chip-vol" class="chip">Volume: --</span>
+        <span id="chip-pitch" class="chip">Pitch: --</span>
+        <span id="chip-contour" class="chip">Contour: --</span>
+        <span id="chip-pace" class="chip">Pace: --</span>
+      </div>
+
+      <div class="slider-row">
+        <span>Talk Threshold:</span>
+        <input id="mic-thresh" type="range" min="0.004" max="0.09" step="0.002" value="0.012" onchange="updateSetting('mic_threshold', this.value)" />
+        <span id="mic-thresh-val">0.012</span>
+      </div>
+      <div class="slider-row">
+        <span>Scream / Shout Reflex (&lt;100ms):</span>
+        <input id="scream-thresh" type="range" min="0.020" max="0.300" step="0.005" value="0.065" onchange="updateSetting('scream_threshold', this.value)" />
+        <span id="scream-thresh-val">0.065</span>
+      </div>
+      <div class="slider-row">
+        <span>Pause Before Dialogue Check:</span>
+        <input id="silence-sec" type="range" min="0.25" max="1.00" step="0.05" value="0.42" onchange="updateSetting('silence_tail_seconds', this.value)" />
+        <span id="silence-sec-val">0.42s</span>
+      </div>
+      <div class="slider-row">
+        <span>Expression Hold Duration (sec):</span>
+        <input id="hold-sec" type="range" min="2.0" max="7.0" step="0.5" value="3.8" onchange="updateSetting('smart_hold_seconds', this.value)" />
+        <span id="hold-sec-val">3.8s</span>
+      </div>
+    </div>
+
+    <!-- Right Column: Pitch + Volume + Dialogue Tester & Feed -->
+    <div class="card">
+      <h2>Dialogue, Pitch & Volume Feed</h2>
+      <div class="test-form">
+        <input id="test-text" type="text" placeholder="Test dialogue: e.g. Oh great, truly peak game design" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <select id="test-vol">
+            <option value="normal">Volume: Normal</option>
+            <option value="soft/quiet">Volume: Soft / Quiet</option>
+            <option value="elevated/energetic">Volume: Elevated</option>
+            <option value="loud/shouting">Volume: Loud / Shouting</option>
+          </select>
+          <select id="test-pitch">
+            <option value="normal">Pitch: Normal</option>
+            <option value="low/deep">Pitch: Low / Deep</option>
+            <option value="high/excited">Pitch: High / Excited</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <select id="test-contour" style="flex:1;">
+            <option value="monotone/flat (deadpan/sarcastic)">Contour: Monotone / Deadpan</option>
+            <option value="animated/expressive">Contour: Animated / Expressive</option>
+            <option value="rising (question/surprise)">Contour: Rising (Question)</option>
+            <option value="falling (deflated/statement)">Contour: Falling (Deflated)</option>
+            <option value="steady/conversational">Contour: Steady</option>
+          </select>
+          <button class="primary" onclick="runTestUtterance()">Test</button>
+        </div>
+      </div>
+
+      <div id="history" class="history-list">
+        <div style="font-size:12px;color:#94a3b8;">Speak into your microphone or run a test above — Meme triggers fire in 0ms after Whisper, and Ollama matches correlated dialogues!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Width 22-Meme Trigger Deck -->
+  <div class="card meme-section">
+    <h2>
+      Custom Meme Trigger Deck (22 Memes — Click Any to Test, or Speak Its Trigger Phrase)
+      <span id="meme-count" style="font-size:11px;color:#38bdf8;">Loading memes...</span>
+    </h2>
+    <div id="meme-grid" class="meme-grid"></div>
+  </div>
+
+  <script>
+    const EMOTIONS = [
+      "neutral", "happy", "laughing", "angry", "sad",
+      "surprised", "sarcastic", "smug", "confused"
+    ];
+    let latestState = null;
+
+    const cacheBust = Date.now();
+    document.getElementById("obs-url").textContent = `${location.origin}/overlay`;
+    document.getElementById("overlay-frame").src = `/overlay?v=${cacheBust}`;
+
+    const grid = document.getElementById("emotion-grid");
+    EMOTIONS.forEach((emo, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "emo-btn";
+      btn.id = `emo-btn-${emo}`;
+      btn.onclick = () => setEmotion(emo);
+      btn.innerHTML = `<span class="key">${idx + 1}</span><img src="/avatars/${emo}.png?v=${cacheBust}" alt="${emo}"/><span>${emo}</span>`;
+      grid.appendChild(btn);
+    });
+
+    async function setEmotion(emotion) {
+      await fetch("/api/emotion", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emotion: emotion === "auto" ? null : emotion })
+      });
+    }
+
+    async function triggerMeme(memeId) {
+      await fetch("/api/meme", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ meme_id: memeId })
+      });
+    }
+
+    async function loadMemes() {
+      try {
+        const res = await fetch("/api/memes");
+        const data = await res.json();
+        const list = data.memes || [];
+        const customCount = list.filter(m => m.has_custom_image).length;
+        document.getElementById("meme-count").textContent = `${customCount}/${list.length} custom sprites ready (rest use smart fallback + CSS fx)`;
+        const wrap = document.getElementById("meme-grid");
+        wrap.innerHTML = "";
+        for (const m of list) {
+          const btn = document.createElement("button");
+          btn.className = "meme-btn";
+          btn.id = `meme-btn-${m.id}`;
+          btn.onclick = () => triggerMeme(m.id);
+          const tag = m.has_custom_image
+            ? `<span class="meme-tag">PNG</span>`
+            : `<span class="meme-tag fb">FX</span>`;
+          btn.innerHTML = `${tag}<img src="${m.image_url}?v=${cacheBust}" alt="${m.id}"/><div class="m-title">${m.label}</div><div class="m-trig">"${(m.triggers[0] || "").replace(/</g, "&lt;")}"</div>`;
+          wrap.appendChild(btn);
+        }
+      } catch (_) {}
+    }
+    loadMemes();
+
+    async function toggleSetting(key) {
+      if (!latestState) return;
+      const nextVal = !latestState.config[key];
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [key]: nextVal })
+      });
+    }
+
+    async function updateSetting(key, val) {
+      const num = Number(val);
+      if (key === "mic_threshold") document.getElementById("mic-thresh-val").textContent = num.toFixed(3);
+      if (key === "scream_threshold") document.getElementById("scream-thresh-val").textContent = num.toFixed(3);
+      if (key === "silence_tail_seconds") document.getElementById("silence-sec-val").textContent = `${num.toFixed(2)}s`;
+      if (key === "smart_hold_seconds") document.getElementById("hold-sec-val").textContent = `${num.toFixed(1)}s`;
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [key]: num })
+      });
+    }
+
+    async function calibrateMicOnly() {
+      const btn = document.getElementById("btn-mic-cal");
+      btn.textContent = "Stay quiet (2s)...";
+      await fetch("/api/calibrate_mic", { method: "POST" });
+      setTimeout(() => { btn.textContent = "Auto Mic Floor"; }, 2200);
+    }
+
+    async function calibrateScream() {
+      const btn = document.getElementById("btn-scream-cal");
+      btn.textContent = "Yell now! (2s)...";
+      await fetch("/api/calibrate_scream", { method: "POST" });
+      setTimeout(() => { btn.textContent = "Calibrate Scream (2s)"; }, 2200);
+    }
+
+    async function loadAudioDevices() {
+      try {
+        const res = await fetch("/api/audio_devices");
+        const data = await res.json();
+        const sel = document.getElementById("mic-select");
+        sel.innerHTML = `<option value="-1">Mic: System Default</option>`;
+        for (const dev of data.devices || []) {
+          const opt = document.createElement("option");
+          opt.value = dev.index;
+          opt.textContent = `[${dev.index}] ${dev.name} (${Math.round(dev.samplerate / 1000)}kHz)${dev.is_default ? " ★" : ""}`;
+          if (data.selected === dev.index) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      } catch (_) {}
+    }
+    loadAudioDevices();
+
+    async function selectMicDevice(val) {
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mic_device: Number(val) })
+      });
+    }
+
+    async function runTestUtterance() {
+      const input = document.getElementById("test-text");
+      const vol = document.getElementById("test-vol").value;
+      const pitch = document.getElementById("test-pitch").value;
+      const contour = document.getElementById("test-contour").value;
+      const text = input.value.trim() || "Oh great, I totally love dying to lag again.";
+      await fetch("/api/test_utterance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transcript: text,
+          tone_tag: contour.includes("monotone") ? "monotone/flat-deadpan" : contour.includes("animated") ? "animated/exaggerated-pitch" : vol.includes("loud") ? "loud/intense" : "conversational",
+          volume_level: vol,
+          pitch_level: pitch,
+          pitch_contour: contour,
+          speaking_pace: contour.includes("monotone") ? "slow/drawn-out" : "normal"
+        })
+      });
+      input.value = "";
+    }
+
+    function copyObsUrl() {
+      navigator.clipboard.writeText(`${location.origin}/overlay`);
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (e.key === "0") setEmotion("auto");
+      const n = Number(e.key);
+      if (n >= 1 && n <= 9) setEmotion(EMOTIONS[n - 1]);
+    });
+
+    function setPill(id, label, status) {
+      const el = document.getElementById(id);
+      el.textContent = `${label}: ${status}`;
+      el.className = "pill " + (
+        status.startsWith("active") || status.startsWith("ready") ? "ok" :
+        status.includes("disabled") || status.includes("paused") || status.includes("loading") || status.includes("fallback") || status.includes("warming") ? "warn" : "err"
+      );
+    }
+
+    function render(data) {
+      latestState = data;
+      setPill("p-cam", "Camera", data.status.camera);
+      setPill("p-mic", "Mic", data.status.mic);
+      setPill("p-ser", "Audio AI", data.status.ser || "loading");
+      setPill("p-whisper", "Whisper", data.status.whisper);
+      setPill("p-ollama", "Ollama", data.status.ollama);
+      if (data.last_latency_ms > 0) {
+        const latEl = document.getElementById("p-lat");
+        latEl.textContent = `Speed: ${Math.round(data.last_latency_ms)} ms`;
+        latEl.className = "pill " + (data.last_latency_ms < 900 ? "ok" : "warn");
+      }
+
+      document.getElementById("cur-emotion").textContent = data.meme ? `${data.meme} (${data.emotion})` : data.emotion;
+      document.getElementById("cur-reason").textContent = data.reason + (data.smart_remaining > 0 ? ` (${data.smart_remaining}s)` : "");
+      document.getElementById("cur-source").textContent = data.source.toUpperCase();
+      document.getElementById("cur-conf").textContent = `${Math.round(data.confidence * 100)}%`;
+
+      document.getElementById("btn-auto").className = (data.manual_emotion || data.manual_meme) ? "" : "active-btn";
+      EMOTIONS.forEach((emo) => {
+        const b = document.getElementById(`emo-btn-${emo}`);
+        b.className = "emo-btn" + (!data.meme && data.emotion === emo ? " active-btn" : "");
+      });
+      document.querySelectorAll(".meme-btn").forEach((b) => {
+        b.classList.toggle("active-btn", Boolean(data.meme && b.id === `meme-btn-${data.meme}`));
+      });
+
+      document.getElementById("btn-mic").textContent = `Mic: ${data.config.mic_enabled ? "ON" : "OFF"}`;
+      document.getElementById("btn-smart").textContent = `Dialogue + Ollama: ${data.config.smart_path_enabled ? "ON" : "OFF"}`;
+      document.getElementById("btn-fast").textContent = `Live Pitch/Vol Spikes: ${data.config.voice_reactive_fast_path ? "ON" : "OFF"}`;
+
+      // Live Voice Telemetry
+      const vl = data.voice_live || {};
+      const micPct = Math.min(100, Math.round((vl.rms || 0) * 1000));
+      document.getElementById("mic-bar").style.width = `${micPct}%`;
+      document.getElementById("mic-val").textContent = `${(vl.rms || 0).toFixed(3)} / pk ${(vl.recent_peak_rms || 0).toFixed(3)}`;
+
+      const pitchHz = vl.pitch_hz || 0;
+      const baseHz = vl.baseline_pitch_hz || 150;
+      const pitchPct = pitchHz > 0 ? Math.min(100, Math.max(5, Math.round(((pitchHz - 75) / 260) * 100))) : 0;
+      document.getElementById("pitch-bar").style.width = `${pitchPct}%`;
+      document.getElementById("pitch-val").textContent = pitchHz > 0 ? `${Math.round(pitchHz)} / ${Math.round(baseHz)}Hz` : "-- Hz";
+
+      const pvarPct = Math.min(100, Math.round((vl.pitch_variation || 0) * 320));
+      document.getElementById("pvar-bar").style.width = `${pvarPct}%`;
+      document.getElementById("pvar-val").textContent = `${Math.round((vl.pitch_variation || 0) * 100)}%`;
+
+      const laughPct = Math.min(100, Math.round((vl.laugh_score || 0) * 100));
+      document.getElementById("laugh-bar").style.width = `${laughPct}%`;
+      document.getElementById("laugh-val").textContent = `${laughPct}%`;
+
+      const p = data.prosody || {};
+      if (p.volume_level) document.getElementById("chip-vol").textContent = `Volume: ${p.volume_level}`;
+      if (p.pitch_level) document.getElementById("chip-pitch").textContent = `Pitch: ${p.pitch_level}`;
+      if (p.pitch_contour) document.getElementById("chip-contour").textContent = `Contour: ${p.pitch_contour}`;
+      if (p.speaking_pace) document.getElementById("chip-pace").textContent = `Pace: ${p.speaking_pace}`;
+
+      if (document.activeElement.id !== "mic-thresh") {
+        document.getElementById("mic-thresh").value = data.config.mic_threshold;
+        document.getElementById("mic-thresh-val").textContent = data.config.mic_threshold.toFixed(3);
+      }
+      if (document.activeElement.id !== "scream-thresh" && data.config.scream_threshold !== undefined) {
+        document.getElementById("scream-thresh").value = data.config.scream_threshold;
+        document.getElementById("scream-thresh-val").textContent = Number(data.config.scream_threshold).toFixed(3);
+      }
+      if (document.activeElement.id !== "silence-sec" && data.config.silence_tail_seconds !== undefined) {
+        document.getElementById("silence-sec").value = data.config.silence_tail_seconds;
+        document.getElementById("silence-sec-val").textContent = `${Number(data.config.silence_tail_seconds).toFixed(2)}s`;
+      }
+      if (document.activeElement.id !== "hold-sec" && data.config.smart_hold_seconds !== undefined) {
+        document.getElementById("hold-sec").value = data.config.smart_hold_seconds;
+        document.getElementById("hold-sec-val").textContent = `${Number(data.config.smart_hold_seconds).toFixed(1)}s`;
+      }
+
+      const histEl = document.getElementById("history");
+      if (data.history && data.history.length > 0) {
+        histEl.innerHTML = data.history.map((h) => `
+          <div class="hist-item">
+            <div class="hist-top">
+              <span>${h.meme_id ? "🎭 " + h.meme_id : h.emotion} (${Math.round(h.confidence * 100)}%)</span>
+              <span style="color:#94a3b8;font-size:11px;">${h.source}</span>
+            </div>
+            <div class="hist-text">"${h.transcript.replace(/</g, "&lt;")}"</div>
+            <div class="hist-reason">${h.reason}${h.prosody?.volume_level ? " · vol:" + h.prosody.volume_level : ""}${h.prosody?.pitch_contour ? " · " + h.prosody.pitch_contour : ""}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function connect() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/ws/dashboard`);
+      ws.onmessage = (ev) => {
+        try { render(JSON.parse(ev.data)); } catch (_) {}
+      };
+      ws.onclose = () => setTimeout(connect, 1200);
+      ws.onerror = () => ws.close();
+    }
+    connect();
+  </script>
+</body>
+</html>
